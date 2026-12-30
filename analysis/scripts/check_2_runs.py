@@ -1,20 +1,29 @@
 
 import csv
-import os
+from pathlib import Path
+
 import numpy as np
 import matplotlib.pyplot as plt
+
+
+# Locate the repository root automatically
+SCRIPT_DIR = Path(__file__).resolve().parent
+REPO_ROOT = SCRIPT_DIR.parents[1]
+
+PROCESSED_DIR = REPO_ROOT / "data" / "processed"
+
 
 CHECKS = [
     (
         "300K_2.0",
-        r"C:\Users\mousu\OneDrive\Prekshana_research_shock\Prekshana_codes_Z\Zdirection_codes\300k_2kms_z\shock_hugonoit_analysis\data_300k_2k",
+        PROCESSED_DIR / "300K_2.0kms_Z",
         4.5,
         435.73879,
         "data_300K_2p0_Z.npz"
     ),
     (
         "900K_1.3",
-        r"C:\Users\mousu\OneDrive\Prekshana_research_shock\Prekshana_codes_Z\Zdirection_codes\900k_1.3kms_z\shock_hugonoit_analysis_900k\results_900K_1p3_Z",
+        PROCESSED_DIR / "900K_1.3kms_Z",
         5.5,
         438.00343,
         "data_900K_1p3_Z.npz"
@@ -46,15 +55,16 @@ fig, axes = plt.subplots(2, 2, figsize=(11, 7.5))
 for col_idx, (name, rdir, tmax, Lz_eq, npz_name) in enumerate(CHECKS):
 
     # Load processed NPZ data to obtain normalized spatial coordinates
-    npz_path = os.path.join(rdir, npz_name)
-    data = np.load(npz_path)
+    npz_path = rdir / npz_name
 
-    coords = data["coords"]
+    with np.load(npz_path) as data:
+        coords = data["coords"].copy()
+
     z_nm = coords * Lz_eq * 0.1
 
     # Load velocity and pressure CSV files
-    t, vz = load_csv(os.path.join(rdir, "velZ_kms.csv"))
-    t_pressure, p = load_csv(os.path.join(rdir, "pressure_GPa.csv"))
+    t, vz = load_csv(rdir / "velZ_kms.csv")
+    t_pressure, p = load_csv(rdir / "pressure_GPa.csv")
 
     # Verify that pressure and velocity time arrays match
     if not np.array_equal(t, t_pressure):
